@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.pio/
+build/
+*.bin
+calib.json
+reference.json
+*.csv
+*.vitest
+*.vitest.bak
