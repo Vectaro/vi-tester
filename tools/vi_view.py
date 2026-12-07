@@ -119,12 +119,12 @@ def main():
 
     plt.ion()
     fig, ax = plt.subplots(figsize=(8, 7))
-    cur_line, = ax.plot([], [], '-', lw=2, label='зараз')
-    ref_line, = ax.plot([], [], '--', lw=1.5, label='еталон')
+    cur_line, = ax.plot([], [], '-', lw=2, label='live')
+    ref_line, = ax.plot([], [], '--', lw=1.5, label='reference')
     ax.axhline(0, color='gray', lw=0.5)
     ax.axvline(0, color='gray', lw=0.5)
-    ax.set_xlabel('V на щупі, В')
-    ax.set_ylabel('I, мА')
+    ax.set_xlabel('V at probe, V')
+    ax.set_ylabel('I, mA')
     ax.grid(True, alpha=0.3)
     ax.legend(loc='upper left')
     title = ax.set_title('')
@@ -147,7 +147,7 @@ def main():
         elif k == 'r' and 'last' in state:
             refs[str(state['range'])] = {'v': state['last'][0].tolist(), 'i': state['last'][1].tolist()}
             REF_FILE.write_text(json.dumps(refs))
-            state['msg'] = 'еталон збережено'
+            state['msg'] = 'reference saved'
         elif k == 'x':
             refs.pop(str(state['range']), None)
             REF_FILE.write_text(json.dumps(refs))
@@ -178,7 +178,7 @@ def main():
             if len(ri) == len(i_c):
                 scale = max(np.max(np.abs(ri)), 1e-6)
                 d = np.mean(np.abs(i_c - ri)) / scale * 100
-                diff = f' | різниця {d:.1f}%'
+                diff = f' | diff {d:.1f}%'
         else:
             ref_line.set_data([], [])
 
@@ -186,7 +186,7 @@ def main():
         imax = (vmax / RS[r] * 1000.0) if r in RS else 1.0
         ax.set_xlim(-vmax, vmax)
         ax.set_ylim(-imax * 1.1, imax * 1.1)
-        rs_name = {0: 'вимк', 1: '1k', 2: '10k', 3: '100k'}[r]
+        rs_name = {0: 'off', 1: '1k', 2: '10k', 3: '100k'}[r]
         warn = f' | OVERRUN {ovr}' if ovr else ''
         title.set_text(f"Rs={rs_name}  amp={AMP_STEPS[state['amp_i']]}{diff}{warn}\n{state['msg']}")
         fig.canvas.draw_idle()

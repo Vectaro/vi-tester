@@ -2,7 +2,8 @@ import sys
 import schemdraw
 import schemdraw.elements as elm
 
-LANG = sys.argv[1] if len(sys.argv) > 1 else 'uk'
+# usage: python schematic_gen.py [en|uk] [out.png|out.svg]
+LANG = sys.argv[1] if len(sys.argv) > 1 else 'en'
 T = {
     'uk': dict(film='плівка', relay='модуль реле', nc='не підкл.', red='ЧЕРВОНИЙ щуп\n(на точку плати)',
                black='ЧОРНИЙ щуп / крокодил\n(на землю плати)', tvs='TVS SMBJ12CA\n(захист, у нормі\nне проводить)',
@@ -337,5 +338,5 @@ W(CB, (xBesp, YRB), (xBesp, E['ADCB'][1]), E['ADCB'])
 
 TXT((-16.5, Y12N - 3.0), T['notes'], halign='left', valign='top', fontsize=10)
 
-out = sys.argv[2] if len(sys.argv) > 2 else 'test3.png'
+out = sys.argv[2] if len(sys.argv) > 2 else 'schematic.png'
 d.save(out, dpi=120 if out.endswith('.png') else 72, transparent=False)
