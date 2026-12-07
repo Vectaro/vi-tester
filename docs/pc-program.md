@@ -1,67 +1,69 @@
-# Програма для ПК — OpenBoardView + V-I тестер
+# PC software — OpenBoardView + V-I tester
 
-Форк [OpenBoardView](https://github.com/OpenBoardView/OpenBoardView) (MIT) з панеллю V-I тестера: відкриваєш boardview, програма веде по нетах, каже куди ставити щуп, знімає криві на всіх трьох діапазонах і будує звіт. Windows .exe — у [Releases](https://github.com/Vectaro/vi-tester/releases). Код форку буде в окремому репозиторії.
+[Українською](uk/pc-program.md)
 
-## Запуск
+A fork of [OpenBoardView](https://github.com/OpenBoardView/OpenBoardView) (MIT) with a V-I tester panel: open a boardview, the software walks you through the nets, tells you where to put the probe, captures curves on all three ranges and builds a report. The Windows .exe is in [Releases](https://github.com/Vectaro/vi-tester/releases). The fork's source will live in a separate repository.
 
-- Розпакувати `openboardview-vitester.exe` і запустити. Інсталяції нема, exe статичний.
-- Exe поки не підписаний: Windows **Smart App Control** його блокує. Варіанти — вимкнути SAC або дочекатись підписаної збірки (планується через SignPath Foundation).
-- Тестер підключається USB-кабелем; прошивка — [`firmware/vi_tester/vi_tester.ino`](../firmware/vi_tester/vi_tester.ino), протокол — [`PROTOCOL.md`](PROTOCOL.md).
+## Running it
 
-## Формати boardview
+- Unzip and run `openboardview-vitester.exe`. No installer, the exe is static.
+- The exe is not signed yet, so Windows **Smart App Control** blocks it. Either turn SAC off or wait for a signed build (planned via the SignPath Foundation).
+- The tester connects over USB; firmware: [`firmware/vi_tester/vi_tester.ino`](../firmware/vi_tester/vi_tester.ino), protocol: [`PROTOCOL.md`](PROTOCOL.md).
 
-Усе, що читає OpenBoardView: BRD, BRD2, BDV, BV*, FZ (з ключем), CAD, ASC, CST, GenCAD, Allegro BRD, XZZ .pcb. У форку додано **TVW** (Teboview / Tebo-ICT, порт з eagleview, MIT) — з номіналами деталей з BOM.
+## Boardview formats
 
-## Як користуватись
+Everything OpenBoardView reads: BRD, BRD2, BDV, BV*, FZ (with key), CAD, ASC, CST, GenCAD, Allegro BRD, XZZ .pcb. The fork adds **TVW** (Teboview / Tebo-ICT, ported from eagleview, MIT), including component values from the BOM.
 
-Панель **V-I тестер** пристикована праворуч, зверху три кроки:
+## How to use it
 
-1. **Тестер** — «Автопошук порту» (шукає ESP32, що відповідає на `?`), конкретний COM-порт або «Симулятор». Останній порт запам'ятовується.
-2. **Калібровка** — щупи в повітрі → «Почати». Нуль на кожному діапазоні окремо + підгонка підсилення каналу B, ~2 с.
-3. **Заміри** — програма вибирає нет і точку для щупа (тест-пад → пін пасивки → решта; точки під BGA не пропонує), центрує її на платі і малює маркер «ЩУП <нет>». Чорний крокодил — на GND плати.
+The **V-I tester** panel is docked on the right, with three steps at the top:
 
-Клавіші: **Enter** — записати всі три діапазони (~1 с) і перейти до наступного нету, **PgDn / PgUp** — наступний / попередній, **F2** — показати / сховати панель. Клік по піну на платі — міряти цей нет. Режим **«Без рук»** записує сам, коли крива 3 кадри поспіль стабільна після того, як щуп піднімали.
+1. **Tester** — "Auto-detect port" (finds an ESP32 that answers `?`), a specific COM port, or "Simulator". The last working port is remembered.
+2. **Calibration** — probes in the air → "Start". Zero on each range separately plus channel B gain match, ~2 s.
+3. **Measurements** — the software picks a net and a probe point (test pad → passive pin → the rest; never a point under a BGA), centres it on the board and draws a "PROBE <net>" marker. The black ground clip goes on the board's GND.
 
-Автодіапазон сам вибирає Rs під опір на щупі (обрив → 100k, КЗ / великі кондери → 1k). Графік: жовта — зараз, зелена — записана, синя — еталон.
+Keys: **Enter** — record all three ranges (~1 s) and move to the next net, **PgDn / PgUp** — next / previous, **F2** — show / hide the panel. Clicking a pin on the board measures that net. **Hands-free** mode records by itself once the curve is stable for 3 frames after the probe was lifted.
 
-Інтерфейс українською й англійською (Вигляд → Мова), темна і світла теми. Приглушення шуму (Налаштування → Вимірювання): згладжування Савицького–Голея вздовж періоду + усереднення живих кадрів.
+Auto range picks the Rs that suits the impedance on the probe (open → 100k, short / big capacitors → 1k). Plot: yellow — live, green — recorded, blue — reference.
 
-## Що перевіряти
+UI in English and Ukrainian (View → Language), dark and light themes. Noise reduction (Settings → Measurement): Savitzky–Golay smoothing along the period plus averaging of live frames.
 
-Кнопка «Що перевіряти»:
-- **Вся плата** — за замовчуванням.
-- **Вузли плати** — процесор, оперативка, відеочіп, відеопам'ять, живлення, зарядка, USB, екран, звук, накопичувачі, мережа, EC. Визначаються за назвами нетів; безлікі нети беруть вузол сусідньої мікросхеми чи пасивки.
-- **Навколо деталі** — усі нети деталі (UC1, U22…), за бажанням плюс пасивка поруч.
-- **Прямокутник** — обвести область мишкою.
+## What to check
 
-Обхід, прогрес і звіт працюють у межах вибраної області.
+The "What to check" button:
+- **Whole board** — the default.
+- **Board blocks** — CPU, RAM, GPU, VRAM, power, charger, USB, display, audio, storage, network, EC. Detected from net names; unnamed nets inherit the block of a neighbouring chip or passive.
+- **Around a part** — all nets of a part (UC1, U22…), optionally plus nearby passives.
+- **Rectangle** — draw an area with the mouse.
 
-## Звіт
+The walk, progress and report stay within the selected area.
 
-Без еталона програма прогнозує, якою має бути крива, з топології нету і номіналів:
-- пін мікросхеми → діодне коліно; кондери → еліпс; резистор на GND → пряма; шина живлення → може виглядати як КЗ; < 10 нФ → обрив допустимий;
-- номінали з BOM: сумарна ємність вузла (допуск 0.4–2.5×), резистор на GND (0.5–2×);
-- **схожі нети між собою** (DQ0…DQ7, половинки диф-пар, однакові деталі): відхилення від медіани групи ≥ 12 % — підозра. Якщо кілька схожих нетів виміряні однаково, це вважається задумом схеми, а не несправністю.
+## Report
 
-З еталоном («Ця плата СПРАВНА: зробити еталоном») кожна наступна плата тієї ж моделі порівнюється з ним: ≥ 10 % — підозра, ≥ 25 % — несправність.
+Without a reference, the software predicts what each curve should look like from the net topology and component values:
+- IC pin → diode knee; capacitors → ellipse; resistor to GND → sloped line; power rail → may look like a short; < 10 nF → open is acceptable;
+- BOM values: total capacitance on a node (tolerance 0.4–2.5×), resistor to GND (0.5–2×);
+- **similar nets against each other** (DQ0…DQ7, halves of differential pairs, identical parts): ≥ 12 % from the group median — suspect. If several similar nets measure the same, that is treated as the design, not a fault.
 
-Вердикти: НЕСПРАВНІСТЬ, ПІДОЗРА, примітка. Пороги поки налаштовані на одній реальній платі — можливі хибні спрацювання; підозріле варто перевірити мультиметром.
+With a reference ("This board is GOOD: make it the reference"), every following board of the same model is compared against it: ≥ 10 % — suspect, ≥ 25 % — fault.
 
-## Файли сесії
+Verdicts: FAULT, SUSPECT, note. The thresholds have only been tuned on one real board so far, so false alarms are possible; check anything suspicious with a multimeter.
 
-- `<плата>.vitest` — криві поточної плати, зберігаються після кожного запису.
-- `<плата>.good.vitest` — еталон справної плати.
-- Формат текстовий (`VITEST 2`): на кожен нет і діапазон рядок `M <нет> <деталь.пін> <діапазон> <амплітуда> <частота> <час>` і 64 точки `V`, `I`, `A`.
+## Session files
 
-## Версії
+- `<board>.vitest` — curves of the current board, saved after every record.
+- `<board>.good.vitest` — reference from a known-good board.
+- Text format (`VITEST 2`): for each net and range a line `M <net> <part.pin> <range> <amplitude> <frequency> <time>` followed by 64-point `V`, `I`, `A` rows.
 
-| Версія | Дата | Що нового |
+## Versions
+
+| Version | Date | What's new |
 |---|---|---|
-| 1 | 06.12.2026 | Панель тестера: зв'язок з ESP32, симулятор, обхід нетів, живий графік, прогноз, класифікатор, звіт, еталон |
-| 2 | 06.12.2026 | Читач TVW, номінали з BOM у звіті |
-| 3 | 06.12.2026 | Калібровка нуля на кожному діапазоні (графік більше не тікає при перемиканні реле), автодіапазон, запис трьох діапазонів одним Enter, «без рук» |
-| 4 | 06.12.2026 | Повний переклад UA/EN, темна і світла теми, F2, приглушення шуму |
-| 5 | 06.12.2026 | Вибір області: вузли плати, навколо деталі, прямокутник |
-| 6 | 07.12.2026 | Виправлення після першої реальної плати (LCFC NM-D471, 292 нети): точки під BGA не обираються, BGA-BGA нети пропускаються, однакові схожі нети вважаються задумом, КЗ на піні великого чипа — підозра з поясненням (страпи, RCOMP, SKTOCC), підказка «переміряй» після обриву |
+| 1 | 6 Dec 2026 | Tester panel: ESP32 link, simulator, net walk, live plot, prediction, classifier, report, reference board |
+| 2 | 6 Dec 2026 | TVW reader, BOM values in the report |
+| 3 | 6 Dec 2026 | Zero calibration per range (the plot no longer jumps when a relay switches), auto range, all three ranges per Enter, hands-free mode |
+| 4 | 6 Dec 2026 | Full UA/EN translation, dark and light themes, F2, noise reduction |
+| 5 | 6 Dec 2026 | Area selection: board blocks, around a part, rectangle |
+| 6 | 7 Dec 2026 | Fixes after the first real board (LCFC NM-D471, 292 nets): no probe points under BGA, BGA-to-BGA nets skipped, identically measured similar nets treated as by design, a short on a big chip's pin is a suspect with an explanation (straps, RCOMP, SKTOCC), a "re-probe" hint after recording an open |
 
-Відкриті питання: окремий клас «низький опір» для 20–150 Ом, ширші словники назв нетів для Apple / Quanta / Wistron / Clevo / AMD, точки на via (TVW їх не дає), підписаний exe.
+Open questions: a separate "low resistance" class for 20–150 Ω, wider net-name dictionaries for Apple / Quanta / Wistron / Clevo / AMD boards, probe points on vias (TVW doesn't provide them), a signed exe.

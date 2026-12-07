@@ -1,28 +1,30 @@
-# V-I тестер: запасні варіанти, якщо щось не працює
+# Fallbacks if something doesn't work
 
-Як зібрано: R2 = 45k (18k+18k+10k+1k, амплітуда ≤ ±7.4 В), TVS SMBJ12CA на вузлі B (червоний щуп). Rs виміряно: 970 Ом / 9.91 кОм / 100.0 кОм.
+[Українською](uk/fallbacks.md)
 
-## 1. Потрібна більша амплітуда
-R2 у межах 43–48k, бо DAC видає до 3.3 В пік-пік, а NE5532 на ±12 В гарантує ~±9 В на виході, і вхід TL072 має бути щонайменше на 3 В вище за −12 В (нижче цього старі TL072 інвертують фазу).
-**Якщо треба більше:** замінити TL072 на TL072H і підняти R2 до 51k (~±8.4 В).
+As built: R2 = 45k (18k+18k+10k+1k, amplitude ≤ ±7.4 V), SMBJ12CA TVS on node B (red probe). Measured Rs: 970 Ω / 9.91 kΩ / 100.0 kΩ.
 
-## 2. На діапазоні 100k відкриті щупи дають еліпс замість горизонтальної лінії
-**Причина:** ємність TVS (SMBJ12CA ~1.2 нФ, 1.5SMBJ12CA більше) паралельно щупам. На 100–150 Гц: ~11–28% похибки на 100k, ~1–3% на 10k, на 1k не видно. Програмно не компенсується (ємність нелінійна).
-**Фікс:** прибрати TVS з вузла B, замість неї:
-- 1N4148: анод на B, катод на +12 В
-- 1N4148: анод на −12 В, катод на B
-- SMBJ12CA перенести між +12 В і GND (другу між −12 В і GND)
+## 1. Need more amplitude
+Keep R2 within 43–48k: the DAC gives up to 3.3 V p-p, the NE5532 on ±12 V guarantees ~±9 V of output swing, and the TL072 input must stay at least 3 V above −12 V (below that, older TL072s reverse phase).
+**For more:** replace the TL072 with a TL072H and raise R2 to 51k (~±8.4 V).
 
-## 3. Реле не вимикається
-Модулі з low-level trigger на 5 В можуть не вимикатися від 3.3 В з ESP32.
-**Фікс:** транзистор між GPIO і IN, або перемичка H/L на модулі. У прошивці логіка задається `RELAY_ACTIVE_LOW`.
+## 2. Open probes show an ellipse instead of a flat line on the 100k range
+**Cause:** TVS capacitance (SMBJ12CA ~1.2 nF, more for 1.5SMBJ12CA) across the probes. At 100–150 Hz that's ~11–28 % error on 100k, ~1–3 % on 10k, invisible on 1k. It can't be compensated in software (the capacitance is non-linear).
+**Fix:** remove the TVS from node B and fit instead:
+- 1N4148: anode to B, cathode to +12 V
+- 1N4148: anode to −12 V, cathode to B
+- move the SMBJ12CA between +12 V and GND (a second one between −12 V and GND)
 
-## 4. У vi_view.py з'являється OVERRUN
-ESP32 не встигає читати обидва АЦП на поточній частоті.
-**Фікс:** знизити частоту (команда `F60` або менше).
+## 3. Relay won't turn off
+5 V low-level-trigger modules may not release from the ESP32's 3.3 V.
+**Fix:** a transistor between GPIO and IN, or the H/L jumper on the module. The firmware logic is set by `RELAY_ACTIVE_LOW`.
 
-## Перевірено (норм)
-- Навантаження NE5532: найгірше на 1k з КЗ щупів — ~975 Ом, < 10 мА піку (струм КЗ ОП 38 мА типово).
-- Струм КЗ щупів при ±7.4 В: 1k → 7.6 мА, 10k → 0.75 мА, 100k → 74 мкА.
-- Потужність на Rs ≤ 30 мВт.
-- Витік TVS при робочій напрузі < 1 мкА.
+## 4. OVERRUN in the viewer
+The ESP32 can't read both ADC channels fast enough at the current frequency.
+**Fix:** lower the frequency (`F60` or less).
+
+## Checked (OK)
+- NE5532 load: worst case on 1k with shorted probes ~975 Ω, < 10 mA peak (op-amp short-circuit current is 38 mA typical).
+- Probe short-circuit current at ±7.4 V: 1k → 7.6 mA, 10k → 0.75 mA, 100k → 74 µA.
+- Power in Rs ≤ 30 mW.
+- TVS leakage at working voltage < 1 µA.

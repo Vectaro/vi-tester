@@ -1,52 +1,54 @@
-# Протокол обміну ESP32 ↔ ПК
+# ESP32 ↔ PC serial protocol
 
-USB-serial (CH340 / CP210x), **921600 бод**, 8N1. Команди — текстові рядки, кінець рядка `\n` (або `\r`). Регістр літери команди не важливий.
+[Українською](uk/PROTOCOL.md)
 
-Прошивка тільки генерує синус, перемикає реле і міряє. Вона віддає **сирі мілівольти АЦП**. Перерахунок у вольти, калібровка і струм `I = (VA − VB) / Rs` робляться на ПК.
+USB serial (CH340 / CP210x), **921600 baud**, 8N1. Commands are text lines terminated by `\n` (or `\r`). The command letter is case-insensitive.
 
-## Команди
+The firmware only generates the sine, switches relays and measures. It sends **raw ADC millivolts**. Conversion to volts, calibration and the current `I = (VA − VB) / Rs` are done on the PC.
 
-| Команда | Що робить | Відповідь |
+## Commands
+
+| Command | What it does | Reply |
 |---|---|---|
-| `R0` … `R3` | діапазон: `R0` — усі реле вимкнені, `R1`/`R2`/`R3` — K1/K2/K3 (Rs ≈ 1k / 10k / 100k). Вмикається тільки одне реле, після перемикання 50 мс пауза | `#OK R<n>` |
-| `A0` … `A127` | амплітуда синуса в кодах DAC. `A127` ≈ 3.3 В пік-пік на DAC ≈ ±7.4 В на щупі; `A0` — DAC стоїть посередині (для калібровки нуля) | `#OK A<n>` |
-| `F10` … `F1000` | частота, Гц. Реальна межа АЦП ≈ 108 Гц (див. `?`) | `#OK F<n>` |
-| `C<n>` | зняти кадр, усереднений по `n` періодах (1…64) | кадр (див. нижче) |
-| `P0` / `P1` / `P2` | режим керування реле: `P0` — активний низький (вимкнено = 3.3 В), `P1` — активний високий, `P2` — активний низький, вимкнено = пін у повітрі | `#OK P<n>` |
-| `?` | стан | `# R<n> A<n> F<n> fmax=<Гц> P<n>` |
+| `R0` … `R3` | range: `R0` all relays off, `R1`/`R2`/`R3` = K1/K2/K3 (Rs ≈ 1k / 10k / 100k). Only one relay is on at a time; 50 ms settle after switching | `#OK R<n>` |
+| `A0` … `A127` | sine amplitude in DAC codes. `A127` ≈ 3.3 V p-p at the DAC ≈ ±7.4 V at the probe; `A0` holds the DAC at mid-scale (for zero calibration) | `#OK A<n>` |
+| `F10` … `F1000` | frequency, Hz. The real ADC limit is ≈ 108 Hz (see `?`) | `#OK F<n>` |
+| `C<n>` | capture one frame averaged over `n` periods (1…64) | frame (see below) |
+| `P0` / `P1` / `P2` | relay drive mode: `P0` active-low (off = 3.3 V), `P1` active-high, `P2` active-low with off = pin floating | `#OK P<n>` |
+| `?` | status | `# R<n> A<n> F<n> fmax=<Hz> P<n>` |
 
-Помилки: `#ERR R`, `#ERR A`, `#ERR F`, `#ERR P`, `#ERR unknown`. Після старту прошивка пише `# V-I tester ready`.
+Errors: `#ERR R`, `#ERR A`, `#ERR F`, `#ERR P`, `#ERR unknown`. After boot the firmware prints `# V-I tester ready`.
 
-Усі відповіді, крім кадру, — один рядок, що починається з `#`.
+Every reply except a frame is a single line starting with `#`.
 
-## Кадр (`C<n>`)
+## Frame (`C<n>`)
 
 ```
-F <точок> <періодів> <пропусків> <частота_Гц>
-<a_мВ> <b_мВ>      ← 64 рядки, по одному на крок синуса
+F <points> <periods> <overruns> <freq_hz>
+<a_mV> <b_mV>      ← 64 lines, one per sine step
 ...
 E
 ```
 
-- `точок` — завжди 64 (кроків DAC на період).
-- `пропусків` — скільки кроків АЦП не встиг за таймінгом. Якщо > 0 — знизити частоту.
-- `частота_Гц` — реально виміряна частота.
-- `a_мВ`, `b_мВ` — середнє по періодах для кожної фази. На кожному кроці читається A, B, A, тож A інтерполюється на момент читання B.
+- `points` is always 64 (DAC steps per period).
+- `overruns` — how many steps the ADC could not keep up with. If > 0, lower the frequency.
+- `freq_hz` — the actual measured frequency.
+- `a_mV`, `b_mV` — per-phase average over the periods. At every step the firmware reads A, B, A, so A is interpolated to the moment B was read.
 
-Перед записом прошивка прокручує 2 періоди «на прогрів» (кондери на платі встигають зарядитись). Між кадрами DAC стоїть посередині (0 В на щупі).
+Before recording, the firmware runs 2 warm-up periods (so capacitors on the board settle). Between frames the DAC rests at mid-scale (0 V at the probe).
 
-## Перерахунок на ПК
+## Conversion on the PC
 
-Скейлери: `Vadc = Vref·1.1 − 0.1·V`, сигнал інвертований.
+Scalers: `Vadc = Vref·1.1 − 0.1·V`, the signal is inverted.
 
 ```
-VA = (zeroA − a_мВ) · 10 / 1000          [В]
-VB = (zeroB − b_мВ) · 10 / 1000 · kB     [В]
-I  = (VA − VB) / Rs                       [А]
+VA = (zeroA − a_mV) · 10 / 1000          [V]
+VB = (zeroB − b_mV) · 10 / 1000 · kB     [V]
+I  = (VA − VB) / Rs                       [A]
 ```
 
-- `zeroA`, `zeroB` — середні мВ при `A0` (калібровка нуля). Нулі каналів можуть відрізнятись на сотні мВ і зсуваються при ввімкненні реле, тому краще калібрувати їх для кожного діапазону.
-- `kB` — підгонка підсилення каналу B під A: на `R1` зі щупами в повітрі струму нема, тож `kB` підбирається так, щоб VB = VA.
-- `Rs` — реальні виміряні опори діапазонів.
+- `zeroA`, `zeroB` — mean mV at `A0` (zero calibration). The channel zeros can differ by hundreds of mV and shift when a relay is on, so calibrate them per range.
+- `kB` — gain match of channel B to A: on `R1` with the probes in the air there is no current, so `kB` is chosen to make VB = VA.
+- `Rs` — the actual measured range resistors.
 
-Крива: X = VB, Y = I.
+Curve: X = VB, Y = I.

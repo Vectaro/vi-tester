@@ -1,22 +1,24 @@
-# Нотатки для прошивки V-I тестера
+# Firmware notes
 
-Реальні значення на зібраному прототипі, які треба врахувати в прошивці.
+[Українською](uk/firmware-notes.md)
 
-## Драйвер
-- **R2 = 45k** (зібрано послідовно 18k + 18k + 10k + 1k, виміряно мультиметром 45k), R1 = 10k.
-- Підсилення драйвера: **×4.5** (інвертуючий, постійна складова відрізана C1).
-- Синус генерується таблицею з DAC (dacWrite), 64 точки на період; повна шкала (амплітуда 127) ≈ 3.3 В пік-пік → **±7.4 В** на щупі.
-- Кроки амплітуди у vi_view.py: 16 / 32 / 64 / 127 → ±0.93 / ±1.85 / ±3.7 / ±7.4 В.
+Actual values on the built prototype that the firmware and PC software have to account for.
 
-## Діапазони (Rs) — виміряно
-- K1 → **970 Ом**, K2 → **9.91 кОм**, K3 → **100.0 кОм** (вписано в `RS` у `tools/vi_view.py`).
-- Вмикати тільки одне реле; після переключення чекати 20–50 мс (брязкіт).
-- Більшість модулів реле low-level trigger: перевірити, чи вмикається від 0 чи від 1 (`RELAY_ACTIVE_LOW` у прошивці).
+## Driver
+- **R2 = 45k** (18k + 18k + 10k + 1k in series, measured 45k), R1 = 10k.
+- Driver gain: **×4.5** (inverting, DC blocked by C1).
+- The sine is generated from a table with `dacWrite`, 64 points per period; full scale (amplitude 127) ≈ 3.3 V p-p → **±7.4 V** at the probe.
+- Amplitude steps in `vi_view.py`: 16 / 32 / 64 / 127 → ±0.93 / ±1.85 / ±3.7 / ±7.4 V.
 
-## Скейлери
-- Vadc = Vref·1.1 − 0.1·V, Vref ≈ 1.18 В (18k/10k від 3V3) → сигнал інвертований.
-- У vi_view.py: калібровка нуля (z) і калібровка відкритих щупів (o).
-- Струм: I = (VA − VB) / Rs.
+## Ranges (Rs), measured
+- K1 → **970 Ω**, K2 → **9.91 kΩ**, K3 → **100.0 kΩ** (entered in `RS` in `tools/vi_view.py`).
+- Only one relay on at a time; wait 20–50 ms after switching (contact bounce).
+- Check whether the relay modules switch on 0 or on 1 (`RELAY_ACTIVE_LOW` in the firmware). On the prototype the module VCC is on 3V3 and they are active-low.
 
-## Піни ESP32 (як на схемі)
+## Scalers
+- `Vadc = Vref·1.1 − 0.1·V`, Vref ≈ 1.18 V (18k/10k from 3V3) → the signal is inverted.
+- In `vi_view.py`: zero calibration (`z`) and open-probe calibration (`o`).
+- Current: `I = (VA − VB) / Rs`.
+
+## ESP32 pins (as on the schematic)
 - DAC = GPIO25, ADC_A = GPIO34, ADC_B = GPIO35, IN K1/K2/K3 = GPIO26/27/32.

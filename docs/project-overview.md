@@ -1,58 +1,60 @@
-# V-I тестер плат — огляд проєкту
+# V-I tester — project overview
 
-Довідковий документ для розробки: на якому етапі проєкт, відкриті питання, контрольні напруги.
+[Українською](uk/project-overview.md)
 
-## Що це
-DIY V-I тестер (аналізатор аналогових сигнатур, як Huntron Tracker) на ESP32. Подає синус на точку знеструмленої плати через Rs, міряє напругу на точці і струм, малює криву. Еталон з живої плати → порівняння з дохлою. Мета — open source на GitHub; далі — приставка до ПК із завантаженням boardview (форк OpenBoardView) і базою еталонних сигнатур.
+Development reference: where the project stands, open issues, check voltages.
 
-## Статус (07.12.2026)
-- Прошивка draft 3 залита (6.12, ~11:30), протокол R/A/F/C/P/?, вимірює правильно. Повний звіт: [`TESTS-2026-12-06.md`](TESTS-2026-12-06.md).
-- Перевірено на платі: команди, нуль АЦП, амплітуди A16/A32/A64 чисті, частоти 50/100 Гц без пропусків (межа ~108 Гц), усі три реле перемикаються, опори міряються правильно на своїх діапазонах (1k → 981/978 Ом, 100k → 99.6/100.7 кОм).
-- Реле перепаяні: VCC модулів тепер від 3V3 ESP32 (з 5 В не відпускали). Керування — низьким рівнем (P0, `RELAY_ACTIVE_LOW 1`).
-- **Програма для ПК:** форк OpenBoardView з панеллю V-I тестера. 07.12 перший прогін на справжній ноутбучній платі (LCFC NM-D471, 292 нети × 3 діапазони): залізо і калібровка працюють, повторюваність ~1 %. Звіт дав багато хибних спрацювань (страпи процесора на землі, RCOMP, точки під BGA), класифікатор доводиться.
+## What it is
+A DIY V-I tester (analog signature analyzer, Huntron Tracker style) on an ESP32. It drives a sine into a point on an unpowered board through Rs, measures the voltage at the point and the current, and draws the curve. Reference from a good board → comparison with a dead one. Goal: open source on GitHub, a PC add-on that loads boardview files (OpenBoardView fork) and a database of reference signatures.
 
-## Відкриті питання (з тестів 06.12) і що з ними робити
-1. **Нуль B на ~0.54 В вище за A (1835 проти 1295 мВ).** Нуль скейлера = Vref·1.1, отже Vref B ≈ 1.67 В замість 1.18 В. Це майже рівно дільник 10k/10k від 3V3 (1.65 · 1.1 = 1.82 В). Найімовірніше, у дільнику Vref B (R14 у Proteus) стоїть 10k замість 18k. Перевірка: поміряти pin 5 U2 (має бути ≈ 1.18 В) і опір R14. Чому важливо: з нулем 1.835 В на −7.4 В вихід скейлера B іде до ~2.57 В, а це вже вище лінійної зони АЦП (~2.45 В) і впирається в BAT54S — мінусова півхвиля B на повній амплітуді стискається.
-2. **Обрізання на A127 (вузол A −6.3…+4.7 В замість ±7.4).** Несиметричне, різаний плюс. Спершу поміряти +12/−12 на pin 8/4 U1 під час захоплення на A127 і змінну напругу на pin 1 U1 мультиметром (неспотворений синус ±6.9 В ≈ 4.9 В RMS). Якщо +12 просідає — шукати навантаження/контакт по +12; якщо шини в нормі — поміряти, де саме ріже (вихід U1 чи скейлер). Поки що працювати на A64.
-3. **Амплітуда ~92% від розрахунку на A16–A64** (A64 = ±3.45 замість ±3.73 В) — це вихідний опір DAC ESP32 на навантаженні R1 10k. Не проблема: VA міряється напряму.
-4. **Наводка 3–4% з A на B при R0.** B з вимкненими реле висить на ємності TVS і R10; ємність розімкнених контактів і дротів дає кілька десятків пФ зв'язку. На вимірювання не впливає (R0 не використовується для замірів, з увімкненим реле Rs домінує).
-5. **Реле SRD-05VDC від 3.3 В** — це нижче гарантованої напруги спрацювання (75% від 5 В = 3.75 В). Зараз працює, але на межі. Надійно: VCC модулів назад на 5 В, а IN керувати через NPN (GPIO → 1k → база, емітер на GND, колектор на IN). Тоді логіка інвертується → P1.
+## Status (7 Dec 2026)
+- Firmware draft 3 is flashed (6 Dec), protocol R/A/F/C/P/?, measures correctly. Full report: [`TESTS-2026-12-06.md`](TESTS-2026-12-06.md).
+- Verified on the board: commands, ADC zero, clean amplitudes at A16/A32/A64, 50/100 Hz without overruns (limit ~108 Hz), all three relays switch, resistors read correctly on their ranges (1k → 981/978 Ω, 100k → 99.6/100.7 kΩ).
+- Relays rewired: module VCC is now on the ESP32 3V3 (on 5 V they would not release). Control is active-low (P0, `RELAY_ACTIVE_LOW 1`).
+- **PC software:** OpenBoardView fork with a V-I tester panel. On 7 Dec it had its first run on a real laptop board (LCFC NM-D471, 292 nets × 3 ranges): hardware and calibration work, repeatability ~1 %. The report had many false alarms (CPU straps tied to ground, RCOMP, probe points under BGA); the classifier is being tuned.
 
-## Програма для ПК
-Що має робити: завантажити boardview, сказати куди тикати щуп (деталь / пін / нет, крокодил на GND), зняти криву, порахувати очікувану криву по бордв'ю, порівняти з виміряною і видати список підозрілих нетів, підсвічених на платі.
+## Open issues (from the 6 Dec tests) and what to do
+1. **Zero of B is ~0.54 V above A (1835 vs 1295 mV).** Scaler zero = Vref·1.1, so Vref B ≈ 1.67 V instead of 1.18 V. That is almost exactly a 10k/10k divider from 3V3 (1.65 · 1.1 = 1.82 V). Most likely the Vref B divider (R14 in the Proteus schematic) has a 10k instead of an 18k. Check: measure pin 5 of U2 (should be ≈ 1.18 V) and R14. Why it matters: with a 1.835 V zero, at −7.4 V the scaler B output goes to ~2.57 V, above the ADC's linear range (~2.45 V) and into the BAT54S, so the negative half-wave of B is compressed at full amplitude.
+2. **Clipping at A127 (node A −6.3…+4.7 V instead of ±7.4).** Asymmetric, the positive side is cut. First measure +12/−12 on pins 8/4 of U1 during an A127 capture and the AC voltage on pin 1 of U1 with a multimeter (an undistorted ±6.9 V sine ≈ 4.9 V RMS). If +12 sags, look for a load or bad contact on +12; if the rails are fine, find where it clips (U1 output or the scaler). Work at A64 for now.
+3. **Amplitude ~92 % of the calculated value at A16–A64** (A64 = ±3.45 instead of ±3.73 V): the ESP32 DAC output impedance into R1 10k. Not a problem, VA is measured directly.
+4. **3–4 % crosstalk from A to B at R0.** With all relays off, B hangs on the TVS capacitance and R10; open contacts and wires couple a few tens of pF. Does not affect measurements (R0 is not used, and with a relay on Rs dominates).
+5. **SRD-05VDC relays at 3.3 V** — below the guaranteed pick-up voltage (75 % of 5 V = 3.75 V). Works now, but marginally. Robust fix: module VCC back on 5 V and IN driven by an NPN (GPIO → 1k → base, emitter to GND, collector to IN). The logic then inverts → P1.
 
-Обмеження: бордв'ю містить деталі, піни, нети, координати, але переважно без номіналів і без нутрощів ІС (ESD-діоди), тому точно "з нуля" криву не порахувати. Підхід у три рівні:
-1. **Прогноз за топологією нету** — тільки конденсатори → еліпс; є пін ІС → діодне коліно ~0.5–0.7 В; резистор на землю → похила пряма; GND → КЗ; нічого → обрив. Крива не того класу — флаг.
-2. **Порівняння схожих нетів між собою** — однакові канали (DDR, USB-пари, фази VRM, однакові ІС) групуються, шукаються викиди.
-3. **База еталонів** — прохід по живій платі тієї ж моделі, далі пряме порівняння; базу можна викладати на GitHub.
+## PC software
+What it has to do: load a boardview, say where to put the probe (part / pin / net, ground clip on GND), capture the curve, predict the expected curve from the boardview, compare it with the measured one and list suspicious nets, highlighted on the board.
 
-Рішення (06.12.2026): **форк OpenBoardView** (C++/ImGui, SDL2, CMake, MIT) з панеллю тестера — почали і зробили першу версію. Класифікатор одразу в C++, пороги підкручуємо на реальних кривих. OBV вже читає і XZZ (.pcb) — окремий парсер не потрібен. Форк буде в окремому репозиторії.
+Limitation: a boardview has parts, pins, nets and coordinates, but mostly no component values and nothing about IC internals (ESD diodes), so the curve can't be computed exactly from scratch. Three-level approach:
+1. **Prediction from net topology** — capacitors only → ellipse; an IC pin → diode knee ~0.5–0.7 V; resistor to ground → sloped line; GND → short; nothing → open. A curve of the wrong class is flagged.
+2. **Comparing similar nets against each other** — identical channels (DDR, USB pairs, VRM phases, identical ICs) are grouped and outliers are flagged.
+3. **Reference database** — a pass over a known-good board of the same model, then direct comparison; the database can be published on GitHub.
 
-## Залізо (як зібрано)
-| Що | Значення |
+Decision (6 Dec 2026): an **OpenBoardView fork** (C++/ImGui, SDL2, CMake, MIT) with a tester panel. The classifier is in C++, thresholds are tuned on real curves. OBV already reads XZZ (.pcb), so no separate parser is needed. User guide: [`pc-program.md`](pc-program.md). The fork's source will live in a separate repository.
+
+## Hardware (as built)
+| What | Value |
 |---|---|
-| МК | ESP32 DevKit (ESP32-D0WD-V3, 4 МБ, CH340) |
-| U1 | NE5532: половина A — драйвер, половина B — скейлер A |
-| U2 | TL072: половина A — буфер, половина B — скейлер B |
-| Живлення ОП | A0512S-1W, 5 В USB → ±12 В |
-| R2 | **45k** (18k+18k+10k+1k), підсилення ×4.5, ≤ ±7.4 В на щупі |
-| Rs (виміряно) | K1 **970 Ом**, K2 **9.91 кОм**, K3 **100.0 кОм** |
-| Реле | 3× SRD-05VDC, 1 канал, без оптопари, VCC від 3V3, Rs на NO, керування низьким рівнем |
-| Скейлери | 100k/10k, Vref ≈ 1.18 В (18k/10k від 3V3), Vadc = 1.30 − 0.1·V |
-| Захист | BAT54S ×2 на входах АЦП, SMBJ12CA між вузлом B і землею |
+| MCU | ESP32 DevKit (ESP32-D0WD-V3, 4 MB, CH340) |
+| U1 | NE5532: half A — driver, half B — scaler A |
+| U2 | TL072: half A — buffer, half B — scaler B |
+| Op-amp supply | A0512S-1W, 5 V USB → ±12 V |
+| R2 | **45k** (18k+18k+10k+1k), gain ×4.5, ≤ ±7.4 V at the probe |
+| Rs (measured) | K1 **970 Ω**, K2 **9.91 kΩ**, K3 **100.0 kΩ** |
+| Relays | 3× SRD-05VDC, 1 channel, no optocoupler, VCC from 3V3, Rs on NO, active-low |
+| Scalers | 100k/10k, Vref ≈ 1.18 V (18k/10k from 3V3), Vadc = 1.30 − 0.1·V |
+| Protection | 2× BAT54S on the ADC inputs, SMBJ12CA between node B and ground |
 
-## Піни ESP32
-DAC = GPIO25, ADC A = GPIO34, ADC B = GPIO35, реле K1/K2/K3 = GPIO26/27/32.
+## ESP32 pins
+DAC = GPIO25, ADC A = GPIO34, ADC B = GPIO35, relays K1/K2/K3 = GPIO26/27/32.
 
-## Контрольні напруги (відносно землі)
-| Точка | Очікується |
+## Check voltages (to ground)
+| Point | Expected |
 |---|---|
-| pin 8 / pin 4 U1, U2 | ≈ +12 / −12 В (без навантаження до 13–14 В) |
-| 5V | ≥ 4.5 В |
-| pin 5 U1, U2 (Vref) | ≈ 1.18 В |
-| pin 1 U1 (драйвер, без сигналу) | ≈ 0 В |
-| pin 7 U1, U2 (скейлери, без сигналу) | ≈ 1.30 В |
-| pin 1 U2 (буфер) | ≈ 0 В |
+| pin 8 / pin 4 of U1, U2 | ≈ +12 / −12 V (up to 13–14 V unloaded) |
+| 5V | ≥ 4.5 V |
+| pin 5 of U1, U2 (Vref) | ≈ 1.18 V |
+| pin 1 of U1 (driver, no signal) | ≈ 0 V |
+| pin 7 of U1, U2 (scalers, no signal) | ≈ 1.30 V |
+| pin 1 of U2 (buffer) | ≈ 0 V |
 
-## Схема в Proteus
-Схема в Proteus електрично ідентична [`schematic.svg`](schematic.svg). Позначення там: Rs = R7/R8/R9, скейлер A = R4/R13/R16, буфер/скейлер B = R10/R12/R11/R17, Vref = R5/R6/C2 і R14/R15/C5, BAT54S = D1/D2, TVS = D3, A0512S = U4.
+## Proteus schematic
+The Proteus schematic is electrically identical to [`schematic.svg`](schematic.en.svg). Its designators: Rs = R7/R8/R9, scaler A = R4/R13/R16, buffer/scaler B = R10/R12/R11/R17, Vref = R5/R6/C2 and R14/R15/C5, BAT54S = D1/D2, TVS = D3, A0512S = U4.
