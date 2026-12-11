@@ -2,7 +2,7 @@
 
 [Українською](uk/pc-program.md)
 
-A fork of [OpenBoardView](https://github.com/OpenBoardView/OpenBoardView) (MIT) with a V-I tester panel: open a boardview, the software walks you through the nets, tells you where to put the probe, captures curves on all three ranges and builds a report. The Windows .exe is in [Releases](https://github.com/Vectaro/vi-tester/releases). The fork's source will live in a separate repository.
+A fork of [OpenBoardView](https://github.com/OpenBoardView/OpenBoardView) (MIT) with a V-I tester panel: open a boardview, the software walks you through the nets, tells you where to put the probe, captures curves on all three ranges and builds a report. The Windows .exe is in [Releases](https://github.com/Vectaro/vi-tester/releases). The fork's source: [Vectaro/openboardview-vitester](https://github.com/Vectaro/openboardview-vitester), branch `vi-tester`.
 
 ## Running it
 

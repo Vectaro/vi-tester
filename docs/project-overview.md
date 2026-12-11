@@ -28,7 +28,7 @@ Limitation: a boardview has parts, pins, nets and coordinates, but mostly no com
 2. **Comparing similar nets against each other** — identical channels (DDR, USB pairs, VRM phases, identical ICs) are grouped and outliers are flagged.
 3. **Reference database** — a pass over a known-good board of the same model, then direct comparison; the database can be published on GitHub.
 
-Decision (6 Dec 2026): an **OpenBoardView fork** (C++/ImGui, SDL2, CMake, MIT) with a tester panel. The classifier is in C++, thresholds are tuned on real curves. OBV already reads XZZ (.pcb), so no separate parser is needed. User guide: [`pc-program.md`](pc-program.md). The fork's source will live in a separate repository.
+Decision (6 Dec 2026): an **OpenBoardView fork** (C++/ImGui, SDL2, CMake, MIT) with a tester panel. The classifier is in C++, thresholds are tuned on real curves. OBV already reads XZZ (.pcb), so no separate parser is needed. User guide: [`pc-program.md`](pc-program.md). The fork's source: [Vectaro/openboardview-vitester](https://github.com/Vectaro/openboardview-vitester), branch `vi-tester`.
 
 ## Hardware (as built)
 | What | Value |
