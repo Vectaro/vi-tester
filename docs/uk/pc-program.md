@@ -2,7 +2,7 @@
 
 [English](../pc-program.md)
 
-Форк [OpenBoardView](https://github.com/OpenBoardView/OpenBoardView) (MIT) з панеллю V-I тестера: відкриваєш boardview, програма веде по нетах, каже куди ставити щуп, знімає криві на всіх трьох діапазонах і будує звіт. Windows .exe — у [Releases](https://github.com/Vectaro/vi-tester/releases). Код форку буде в окремому репозиторії.
+Форк [OpenBoardView](https://github.com/OpenBoardView/OpenBoardView) (MIT) з панеллю V-I тестера: відкриваєш boardview, програма веде по нетах, каже куди ставити щуп, знімає криві на всіх трьох діапазонах і будує звіт. Windows .exe — у [Releases](https://github.com/Vectaro/vi-tester/releases). Код форку: [Vectaro/openboardview-vitester](https://github.com/Vectaro/openboardview-vitester), гілка `vi-tester`.
 
 ## Запуск
 
