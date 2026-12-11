@@ -2,11 +2,26 @@
 
 # V-I Tester
 
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![Release](https://img.shields.io/github/v/release/Vectaro/vi-tester?include_prereleases&label=PC%20software)](https://github.com/Vectaro/vi-tester/releases) ![ESP32](https://img.shields.io/badge/MCU-ESP32-red.svg) ![Status](https://img.shields.io/badge/status-prototype-orange.svg)
+
 An open-source DIY V-I tester (analog signature analyzer, Huntron Tracker style) built on an ESP32, for diagnosing boards with no power applied.
 
 The tester drives a sine wave into a point on the board through a series resistor and records current versus voltage. A resistor, a diode, a capacitor, a short and an open circuit each produce a distinct curve. Capture a reference from a known-good board, probe the same points on the faulty one, and the software shows where the curves differ. With a boardview loaded, the software tells you where to put the probe and, even without a reference, catches gross faults: a short on a signal line, an open, a capacitor of the wrong value, a line that stands out from a group of similar ones.
 
 > **Status (December 2026):** the prototype is built on perfboard and works. Firmware draft 3 is flashed and tested, all three ranges measure correctly. The PC software, an OpenBoardView fork with a tester panel, has had its first run on a real laptop board; the classifier is being tuned. Next: a proper PCB and a more accurate measurement front end.
+
+![Typical V-I signatures](docs/curves.png)
+
+*What the tester shows: each kind of component has its own curve shape (simulated example).*
+
+## Quick start
+
+1. **Build the hardware** from the [schematic](#schematic) and the [bill of materials](#bill-of-materials) (perfboard, ~20 parts plus an ESP32 DevKit, an A0512S DC-DC and three relay modules).
+2. **Flash the firmware** [`firmware/vi_tester/vi_tester.ino`](firmware/vi_tester/vi_tester.ino) with the Arduino IDE (board "ESP32 Dev Module").
+3. **Measure the range resistors** with a multimeter and enter the actual values in the software.
+4. **Run the PC software** from [Releases](https://github.com/Vectaro/vi-tester/releases), open a boardview, connect the tester, calibrate with the probes in the air and start probing. Or use the simple Python viewer [`tools/vi_view.py`](tools/vi_view.py).
+
+The board under test must be **unpowered**: no charger, no battery, capacitors discharged.
 
 ## How it works
 
@@ -175,6 +190,17 @@ More fallbacks: [`docs/fallbacks.md`](docs/fallbacks.md). Prototype test report:
 - [x] Windows .exe of the PC software (v6)
 - [ ] Public fork repository, signed .exe
 - [ ] Reference signature database keyed by board number
+
+## Contributing
+
+The project is an early prototype and feedback is very welcome. Especially useful:
+
+- **boardview files and board models** the software should handle (net naming differs between vendors: Apple, Quanta, Wistron, Clevo, Compal/LCFC…);
+- **curves from known-good boards** — the start of a reference signature database;
+- reports of **false alarms** in the analysis report, with the `.vitest` session file;
+- hardware ideas: a better measurement front end, a PCB layout.
+
+Open an [issue](https://github.com/Vectaro/vi-tester/issues) or see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Links
 
