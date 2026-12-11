@@ -142,10 +142,11 @@ DIP-8 socket ×2, perfboard, 4 mm banana sockets ×2, red probe (needle tip for 
 | ESP32 firmware (Arduino-ESP32 2.x / 3.x) | [`firmware/vi_tester/vi_tester.ino`](firmware/vi_tester/vi_tester.ino) |
 | Simple Python curve viewer (pyserial, matplotlib) | [`tools/vi_view.py`](tools/vi_view.py) |
 | PC software with boardview (Windows) | [Releases](https://github.com/Vectaro/vi-tester/releases), guide in [`docs/pc-program.md`](docs/pc-program.md) |
+| PC software source (C++, OpenBoardView fork) | [Vectaro/openboardview-vitester](https://github.com/Vectaro/openboardview-vitester), branch `vi-tester` |
 
 Firmware: Arduino IDE, board "ESP32 Dev Module". Viewer: `pip install pyserial matplotlib numpy`, then `python tools/vi_view.py COM3`. Keys: `1`/`2`/`3`/`0` range, `+`/`-` amplitude, `z` zero, `o` open-probe calibration (probes in the air), `r` reference, `q` quit.
 
-The PC software is an OpenBoardView fork (its source will live in a separate repository). It opens BRD, BRD2, BDV, BV, FZ, CAD, XZZ and TVW, shows where to put the probe, picks the range automatically, records all three ranges with one key press and builds a report: an expected curve from the net topology and BOM values, similar nets compared against each other (DQ0…DQ7, PCIe pairs, VRM phases) and comparison with a known-good reference board. You can narrow the check to a board block (CPU, memory, power…), a part or a rectangle on the board. UI in Ukrainian and English. The .exe is not signed yet, so Windows Smart App Control blocks it.
+The PC software is an OpenBoardView fork, source at [Vectaro/openboardview-vitester](https://github.com/Vectaro/openboardview-vitester). It opens BRD, BRD2, BDV, BV, FZ, CAD, XZZ and TVW, shows where to put the probe, picks the range automatically, records all three ranges with one key press and builds a report: an expected curve from the net topology and BOM values, similar nets compared against each other (DQ0…DQ7, PCIe pairs, VRM phases) and comparison with a known-good reference board. You can narrow the check to a board block (CPU, memory, power…), a part or a rectangle on the board. UI in Ukrainian and English. The .exe is not signed yet, so Windows Smart App Control blocks it.
 
 ## Power
 
