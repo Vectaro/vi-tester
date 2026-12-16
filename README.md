@@ -8,6 +8,10 @@ An open-source DIY V-I tester (analog signature analyzer, Huntron Tracker style)
 
 The tester drives a sine wave into a point on the board through a series resistor and records current versus voltage. A resistor, a diode, a capacitor, a short and an open circuit each produce a distinct curve. Capture a reference from a known-good board, probe the same points on the faulty one, and the software shows where the curves differ. With a boardview loaded, the software tells you where to put the probe and, even without a reference, catches gross faults: a short on a signal line, an open, a capacitor of the wrong value, a line that stands out from a group of similar ones.
 
+![The tester probing a laptop board](docs/in-use.jpg)
+
+*The prototype probing a laptop motherboard (NM-D031).*
+
 > **Status (December 2026):** the prototype is built on perfboard and works. Firmware draft 3 is flashed and tested, all three ranges measure correctly. The PC software, an OpenBoardView fork with a tester panel, has had its first run on a real laptop board; the classifier is being tuned. Next: a proper PCB and a more accurate measurement front end.
 
 ![Typical V-I signatures](docs/curves.png)
@@ -36,7 +40,15 @@ The board under test must be **unpowered**: no charger, no battery, capacitors d
 
 The scalers map ±10.5 V into 0.25…2.35 V for the ADC: `Vadc = 1.30 − 0.1·V` (inverted). The firmware sends raw millivolts; conversion and calibration happen on the PC. Protocol: [`docs/PROTOCOL.md`](docs/PROTOCOL.md).
 
+<img src="docs/probing.jpg" width="420" alt="Probing a test point">
+
+*Red probe on a test point, black clip on the board's ground.*
+
 ## Schematic
+
+![The prototype](docs/prototype.jpg)
+
+*The prototype on 8×12 cm perfboard: ESP32 DevKit, three range relays (1k / 10k / 100k), the A0512S ±12 V module and the analog front end; probe terminals on the right.*
 
 ![Schematic](docs/schematic.en.png)
 
@@ -147,6 +159,10 @@ DIP-8 socket ×2, perfboard, 4 mm banana sockets ×2, red probe (needle tip for 
 Firmware: Arduino IDE, board "ESP32 Dev Module". Viewer: `pip install pyserial matplotlib numpy`, then `python tools/vi_view.py COM3`. Keys: `1`/`2`/`3`/`0` range, `+`/`-` amplitude, `z` zero, `o` open-probe calibration (probes in the air), `r` reference, `q` quit.
 
 The PC software is an OpenBoardView fork, source at [Vectaro/openboardview-vitester](https://github.com/Vectaro/openboardview-vitester). It opens BRD, BRD2, BDV, BV, FZ, CAD, XZZ and TVW, shows where to put the probe, picks the range automatically, records all three ranges with one key press and builds a report: an expected curve from the net topology and BOM values, similar nets compared against each other (DQ0…DQ7, PCIe pairs, VRM phases) and comparison with a known-good reference board. You can narrow the check to a board block (CPU, memory, power…), a part or a rectangle on the board. UI in Ukrainian and English. The .exe is not signed yet, so Windows Smart App Control blocks it.
+
+![The PC software](docs/software-screen.jpg)
+
+*The tester panel in the PC software: it picks the next point from the boardview, shows where to put the probe and classifies the live curve (here a keyboard-matrix line with a diode-like IC pin).*
 
 ## Power
 
