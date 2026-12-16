@@ -4,6 +4,10 @@
 
 A fork of [OpenBoardView](https://github.com/OpenBoardView/OpenBoardView) (MIT) with a V-I tester panel: open a boardview, the software walks you through the nets, tells you where to put the probe, captures curves on all three ranges and builds a report. The Windows .exe is in [Releases](https://github.com/Vectaro/vi-tester/releases). The fork's source: [Vectaro/openboardview-vitester](https://github.com/Vectaro/openboardview-vitester), branch `vi-tester`.
 
+![The PC software](software-screen.jpg)
+
+*The tester panel in the PC software: it picks the next point from the boardview, shows where to put the probe and classifies the live curve (here a keyboard-matrix line with a diode-like IC pin).*
+
 ## Running it
 
 - Unzip and run `openboardview-vitester.exe`. No installer, the exe is static.
