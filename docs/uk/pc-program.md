@@ -4,6 +4,10 @@
 
 Форк [OpenBoardView](https://github.com/OpenBoardView/OpenBoardView) (MIT) з панеллю V-I тестера: відкриваєш boardview, програма веде по нетах, каже куди ставити щуп, знімає криві на всіх трьох діапазонах і будує звіт. Windows .exe — у [Releases](https://github.com/Vectaro/vi-tester/releases). Код форку: [Vectaro/openboardview-vitester](https://github.com/Vectaro/openboardview-vitester), гілка `vi-tester`.
 
+![Програма для ПК](../software-screen.jpg)
+
+*Панель тестера в програмі: вона бере наступну точку з boardview, показує, куди ставити щуп, і класифікує живу криву (тут лінія матриці клавіатури, вхід мікросхеми з «діодною» кривою).*
+
 ## Запуск
 
 - Розпакувати `openboardview-vitester.exe` і запустити. Інсталяції нема, exe статичний.
