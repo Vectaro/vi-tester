@@ -11,14 +11,14 @@ T = {
                notes='Всі символи землі — одна земля: GND ESP32 = GND/COM A0512S = чорний щуп = GND реле.\n'
                      'U1 і U2 — DIP-8, виводи намальовані у фізичному порядку (вид зверху, ключ біля виводу 1).\n'
                      'Біля кожної мікросхеми: 100нФ + 10мкФ з pin 8 на землю і з pin 4 на землю.\n'
-                     'Реле вмикати тільки одне.'),
+                     'Реле вмикати тільки одне. VCC модулів реле від 3V3, IN активний низьким рівнем.'),
     'en': dict(film='film', relay='relay module', nc='n/c', red='RED probe\n(to test point)',
                black='BLACK probe / clip\n(to board ground)', tvs='TVS SMBJ12CA\n(protection, off in\nnormal operation)',
                upper='(upper)', lower='(lower)', v='V', uF='µF', nF='nF',
                notes='All ground symbols are one ground: ESP32 GND = A0512S GND/COM = black probe = relay GND.\n'
                      'U1 and U2 are DIP-8, pins drawn in physical order (top view, notch next to pin 1).\n'
                      'At each IC: 100nF + 10µF from pin 8 to ground and from pin 4 to ground.\n'
-                     'Only one relay on at a time.'),
+                     'Only one relay on at a time. Relay module VCC from 3V3, IN is active-low.'),
 }[LANG]
 
 schemdraw.config(fontsize=11)
@@ -252,13 +252,14 @@ d.add(elm.Dot(open=True).at((xT + 2.2, ys[0] - 3.2)).label(T['black'], loc='righ
 W((xT, ys[0] - 3.2), (xT, ys[0] - 3.8))
 GND((xT, ys[0] - 3.8))
 
-# 5V + IN wiring
+# relay VCC from 3V3 (as built: on 5V the modules do not release from 3.3 V logic),
+# IN active-low. 5V feeds only the A0512S.
 X5 = -9.8
 W(E['V5'], (X5, E['V5'][1]))
-DOT((X5, E['V5'][1]))
 xr = BX[-1] + BW + 1.0
-W((X5, E['V5'][1]), (X5, YTOP), (xr, YTOP), (xr, Y5), (vcc_x[0], Y5))
-TXT((xr - 0.6, Y5 + 0.3), '5V', fontsize=9)
+DOT((X33, E['V33'][1]))
+W((X33, E['V33'][1]), (X33, YTOP), (xr, YTOP), (xr, Y5), (vcc_x[0], Y5))
+TXT((xr - 0.6, Y5 + 0.3), '3V3', fontsize=9)
 for i, pin in enumerate(('G26', 'G27', 'G32')):
     xr_i = -0.9 - 0.4 * i
     W(E[pin], (xr_i, E[pin][1]), (xr_i, LV[i]), (BX[i] + 0.6, LV[i]))
