@@ -66,7 +66,7 @@ U1 and U2 are drawn as real DIP-8 packages with pins in physical order (top view
 | GPIO26 | relay K1 IN (Rs = 1k) |
 | GPIO27 | relay K2 IN (Rs = 10k) |
 | GPIO32 | relay K3 IN (Rs = 100k) |
-| 5V | A0512S Vin (and relay VCC, see below) |
+| 5V | A0512S Vin |
 | 3V3 | Vref dividers, BAT54S (pin 2) |
 | GND | common ground |
 
@@ -74,7 +74,7 @@ U1 and U2 are drawn as real DIP-8 packages with pins in physical order (top view
 
 | Pin | Goes to |
 |---|---|
-| VCC | 5V per schematic (3V3 on the prototype, see [Relays](#relays)) |
+| VCC | 3V3 (see [Relays](#relays)) |
 | GND | GND |
 | IN | its GPIO |
 | COM | node A |
@@ -123,7 +123,7 @@ Items in parentheses are the fallback if something doesn't work as expected (see
 | — | 100 nF ceramic | 4 | op-amp decoupling: one on +12 and one on −12 at each IC |
 | — | 10 µF electrolytic, 25 V+ | 4 | op-amp decoupling, in parallel with the 100 nF (on −12 the + lead goes to GND) |
 | — | 10 µF electrolytic, 25 V+ | 3 | at the A0512S: 5 V input, +12 output, −12 output |
-| — | 100–220 µF electrolytic, 10 V+ | 1 | on the 5V line near the relays and A0512S |
+| — | 100–220 µF electrolytic, 10 V+ | 1 | on the 5V line near the A0512S |
 
 ### Protection
 
