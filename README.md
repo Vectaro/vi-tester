@@ -2,7 +2,7 @@
 
 # V-I Tester
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![Release](https://img.shields.io/github/v/release/Vectaro/vi-tester?include_prereleases&label=PC%20software)](https://github.com/Vectaro/vi-tester/releases) ![ESP32](https://img.shields.io/badge/MCU-ESP32-red.svg) ![Status](https://img.shields.io/badge/status-prototype-orange.svg)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![Release](https://img.shields.io/github/v/release/Vectaro/vi-tester?include_prereleases&label=PC%20software)](https://github.com/Vectaro/vi-tester/releases) ![ESP32](https://img.shields.io/badge/MCU-ESP32-red.svg) ![Status](https://img.shields.io/badge/status-prototype-orange.svg) [![Featured on CircuitDigest](https://img.shields.io/badge/featured%20on-CircuitDigest-brightgreen.svg)](https://circuitdigest.com/news/esp32-v-i-curve-tester-finds-faults-on-dead-laptop-boards-with-20-parts-and-op-amps)
 
 An open-source DIY V-I tester (analog signature analyzer, Huntron Tracker style) built on an ESP32, for diagnosing boards with no power applied.
 
